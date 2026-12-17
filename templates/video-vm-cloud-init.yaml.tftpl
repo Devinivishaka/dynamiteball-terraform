@@ -1,0 +1,104 @@
+#cloud-config
+package_update: true
+package_upgrade: true
+
+packages:
+  - ffmpeg
+  - python3
+  - python3-venv
+  - python3-pip
+  - nginx
+  - certbot
+  - python3-certbot-nginx
+  - curl
+  - jq
+
+write_files:
+  - path: /etc/systemd/system/video-streaming.service
+    permissions: "0644"
+    content: |
+      [Unit]
+      Description=DynamiteBall Video Streaming FastAPI Service
+      After=network.target mnt-video\x2dtemp.mount
+
+      [Service]
+      Type=simple
+      User=${admin_username}
+      Group=${admin_username}
+      WorkingDirectory=/home/${admin_username}/git-repos/dynamite-ball-video-stream
+      EnvironmentFile=/home/${admin_username}/git-repos/dynamite-ball-video-stream/.env
+      ExecStart=/home/${admin_username}/git-repos/dynamite-ball-video-stream/venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2
+      Restart=always
+      RestartSec=5
+      LimitNOFILE=65536
+
+      [Install]
+      WantedBy=multi-user.target
+
+  - path: /etc/nginx/sites-available/video-streaming
+    permissions: "0644"
+    content: |
+      server {
+          listen 80 default_server;
+          server_name _;
+
+          # Allow large .ts segment uploads (MAX_SEGMENT_SIZE_MB=100)
+          client_max_body_size 150M;
+          client_body_timeout 300s;
+
+          location / {
+              proxy_pass http://127.0.0.1:8000;
+              proxy_http_version 1.1;
+              proxy_set_header Host $host;
+              proxy_set_header X-Real-IP $remote_addr;
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $scheme;
+
+              # Support long-running FFmpeg /finalize calls & streaming uploads
+              proxy_request_buffering off;
+              proxy_connect_timeout 60s;
+              proxy_send_timeout 600s;
+              proxy_read_timeout 600s;
+          }
+      }
+
+  - path: /etc/sudoers.d/video-streaming-deploy
+    permissions: "0440"
+    content: |
+      ${admin_username} ALL=(ALL) NOPASSWD: /bin/systemctl daemon-reload, /bin/systemctl restart video-streaming, /bin/systemctl status video-streaming --no-pager
+
+runcmd:
+  # 1. Wait for Azure LUN 0 data disk, format if empty, and mount at /mnt/video-temp
+  - |
+    DISK="/dev/disk/azure/scsi1/lun0"
+    for i in $(seq 1 30); do
+      [ -b "$DISK" ] && break
+      sleep 2
+    done
+    if [ -b "$DISK" ]; then
+      if ! blkid "$DISK"; then
+        mkfs.ext4 -F "$DISK"
+      fi
+      mkdir -p /mnt/video-temp
+      UUID=$(blkid -s UUID -o value "$DISK")
+      if ! grep -q "$UUID" /etc/fstab; then
+        echo "UUID=$UUID /mnt/video-temp ext4 defaults,nofail 0 2" >> /etc/fstab
+      fi
+      mount -a
+      chown -R ${admin_username}:${admin_username} /mnt/video-temp
+    fi
+
+  # 2. Prepare application directory matching existing GitHub Actions deploy.yml
+  - mkdir -p /home/${admin_username}/git-repos/dynamite-ball-video-stream
+  - chown -R ${admin_username}:${admin_username} /home/${admin_username}/git-repos
+
+  # 3. Enable Nginx reverse proxy
+  - rm -f /etc/nginx/sites-enabled/default
+  - ln -sf /etc/nginx/sites-available/video-streaming /etc/nginx/sites-enabled/video-streaming
+  - nginx -t
+  - systemctl enable nginx
+  - systemctl restart nginx
+
+  # 4. Reload systemd (service will be started once GitHub Actions deploys code + .env)
+  - systemctl daemon-reload
+  - systemctl enable video-streaming

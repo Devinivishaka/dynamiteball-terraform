@@ -1,0 +1,26 @@
+# Terraform state and local caches
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Sensitive variable files (never commit real prod values)
+*.tfvars
+!terraform.tfvars.example
+*.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Generated plans
+*.tfplan
+plan.out
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

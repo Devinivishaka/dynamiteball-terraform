@@ -1,0 +1,21 @@
+# Copy this file to `terraform.tfvars` (which is gitignored) and fill in your values.
+# NEVER commit `terraform.tfvars` to Git.
+
+subscription_id = "00000000-0000-0000-0000-000000000000"
+location        = "eastus"
+environment     = "prod"
+
+# Frontend production URL
+frontend_url = "https://app.yourdomain.com"
+
+# Restrict Blob Storage CORS to your production frontend origin(s) once ready
+blob_cors_allowed_origins = ["https://app.yourdomain.com"]
+
+# Video Streaming VM SSH access
+video_vm_ssh_public_key = "ssh-ed25519 AAAA... your-key-comment"
+ssh_allowed_cidrs       = ["YOUR_OFFICE_OR_BASTION_IP/32"]
+
+# Optional cost tuning:
+# mysql_sku_name = "B_Standard_B2s"      # Lower-cost burstable MySQL (~$40/mo vs GP_Standard_D2ds_v4)
+# video_vm_size  = "Standard_B2ms"       # Lower-cost burstable VM
+# spring_jpa_ddl_auto = "validate"       # Switch to "validate" after initial schema creation
