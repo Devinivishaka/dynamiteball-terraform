@@ -12,7 +12,7 @@ locals {
   storage_account_name = substr(replace("st${var.project_name}${var.environment}${local.suffix}", "/[^a-z0-9]/", ""), 0, 24)
   acr_name             = substr(replace("acr${var.project_name}${var.environment}${local.suffix}", "/[^a-z0-9]/", ""), 0, 50)
   key_vault_name       = substr("kv-${var.project_name}-${local.suffix}", 0, 24)
-  mysql_server_name    = "mysql-${local.name_prefix}-${local.suffix}"
+  mysql_server_name    = "mysql-${local.name_prefix}-${var.location}-${local.suffix}"
   acs_name             = "acs-${local.name_prefix}-${local.suffix}"
   ecs_name             = "ecs-${local.name_prefix}-${local.suffix}"
 
