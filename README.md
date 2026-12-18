@@ -1,11 +1,11 @@
-# DynamiteBall Production Infrastructure (Azure — East US)
+# DynamiteBall Production Infrastructure (Azure — West US)
 
-Terraform configuration for deploying the DynamiteBall production stack into a new Azure subscription (`eastus`) using a **Hybrid architecture**:
+Terraform configuration for deploying the DynamiteBall production stack into a new Azure subscription (`westus`) using a **Hybrid architecture**:
 
 - **`dynamicball` (Spring Boot)** → **Azure Container App** (VNet-injected, `min=1 / max=1` for in-memory WebSockets, secrets from Azure Key Vault via Managed Identity)
 - **`video streaming` (FastAPI + FFmpeg)** → **Ubuntu 24.04 Linux VM** (`Standard_D2s_v5`, dedicated 128 GB Premium SSD mounted at `/mnt/video-temp`, Nginx reverse proxy with 150 MB uploads & 600s timeouts, `systemd` service)
 - **Database** → **Azure Database for MySQL – Flexible Server** (private VNet integration, SSL enforced, automated backups)
-- **Storage** → **Azure Storage Account** (Standard GPv2, ZRS, private containers `profile-pictures`, `match-videos`, `match-thumbnails`, `games-recordings`, Blob CORS enabled)
+- **Storage** → **Azure Storage Account** (Standard GPv2, LRS — `westus` does not support ZRS; private containers `profile-pictures`, `match-videos`, `match-thumbnails`, `games-recordings`, Blob CORS enabled)
 - **Email** → **Azure Communication Services + Email Communication Service** (Azure-managed domain, ready to swap to a custom domain later)
 - **Security** → **Azure Key Vault (RBAC)** + **Azure Container Registry (ACR)** + **Log Analytics Workspace**
 
@@ -32,8 +32,8 @@ SUB_ID="<PROD_SUBSCRIPTION_ID>"
 STATE_RG="rg-dynamiteball-tfstate-prod"
 STATE_SA="stdynamiteballtfstate01"   # Must be globally unique (3-24 lowercase alphanumeric)
 
-az group create --name "$STATE_RG" --location eastus --subscription "$SUB_ID"
-az storage account create --name "$STATE_SA" --resource-group "$STATE_RG" --location eastus --sku Standard_LRS --min-tls-version TLS1_2 --allow-blob-public-access false
+az group create --name "$STATE_RG" --location westus --subscription "$SUB_ID"
+az storage account create --name "$STATE_SA" --resource-group "$STATE_RG" --location westus --sku Standard_LRS --min-tls-version TLS1_2 --allow-blob-public-access false
 az storage account blob-service-properties update --account-name "$STATE_SA" --resource-group "$STATE_RG" --enable-versioning true
 az storage container create --name tfstate --account-name "$STATE_SA" --auth-mode login
 ```

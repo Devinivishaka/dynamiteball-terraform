@@ -2,7 +2,7 @@
 # NEVER commit `terraform.tfvars` to Git.
 
 subscription_id = "00000000-0000-0000-0000-000000000000"
-location        = "eastus"
+location        = "westus"
 environment     = "prod"
 
 # Frontend production URL

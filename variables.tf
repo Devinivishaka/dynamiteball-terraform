@@ -21,7 +21,7 @@ variable "environment" {
 variable "location" {
   description = "Azure region for all regional resources."
   type        = string
-  default     = "eastus"
+  default     = "westus"
 }
 
 variable "acs_data_location" {
@@ -106,9 +106,9 @@ variable "mysql_geo_redundant_backup" {
 # Storage Account
 # -----------------------------------------------------------------------------
 variable "storage_replication_type" {
-  description = "Storage Account replication type (LRS, ZRS, GRS, GZRS)."
+  description = "Storage Account replication type (LRS or GRS in westus; ZRS/GZRS require an AZ-enabled region such as westus2 or westus3)."
   type        = string
-  default     = "ZRS"
+  default     = "LRS"
 }
 
 variable "video_blob_container_name" {
