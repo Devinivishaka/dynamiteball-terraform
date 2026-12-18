@@ -6,8 +6,8 @@ resource "random_password" "mysql_admin" {
 
 resource "azurerm_mysql_flexible_server" "main" {
   name                         = local.mysql_server_name
-  resource_group_name          = azurerm_resource_group.main.name
-  location                     = azurerm_resource_group.main.location
+  resource_group_name          = data.azurerm_resource_group.main.name
+  location                     = var.location
   administrator_login          = var.mysql_admin_username
   administrator_password       = random_password.mysql_admin.result
   sku_name                     = var.mysql_sku_name
@@ -38,7 +38,7 @@ resource "azurerm_mysql_flexible_server" "main" {
 
 resource "azurerm_mysql_flexible_database" "app" {
   name                = var.mysql_database_name
-  resource_group_name = azurerm_resource_group.main.name
+  resource_group_name = data.azurerm_resource_group.main.name
   server_name         = azurerm_mysql_flexible_server.main.name
   charset             = "utf8mb4"
   collation           = "utf8mb4_unicode_ci"
@@ -46,7 +46,7 @@ resource "azurerm_mysql_flexible_database" "app" {
 
 resource "azurerm_mysql_flexible_server_configuration" "require_ssl" {
   name                = "require_secure_transport"
-  resource_group_name = azurerm_resource_group.main.name
+  resource_group_name = data.azurerm_resource_group.main.name
   server_name         = azurerm_mysql_flexible_server.main.name
   value               = "ON"
 }

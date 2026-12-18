@@ -3,8 +3,8 @@
 # -----------------------------------------------------------------------------
 resource "azurerm_public_ip" "video_vm" {
   name                = "pip-video-${var.environment}"
-  location            = azurerm_resource_group.main.location
-  resource_group_name = azurerm_resource_group.main.name
+  location            = var.location
+  resource_group_name = data.azurerm_resource_group.main.name
   allocation_method   = "Static"
   sku                 = "Standard"
   tags                = local.common_tags
@@ -12,8 +12,8 @@ resource "azurerm_public_ip" "video_vm" {
 
 resource "azurerm_network_interface" "video_vm" {
   name                = "nic-video-${var.environment}"
-  location            = azurerm_resource_group.main.location
-  resource_group_name = azurerm_resource_group.main.name
+  location            = var.location
+  resource_group_name = data.azurerm_resource_group.main.name
   tags                = local.common_tags
 
   ip_configuration {
@@ -26,8 +26,8 @@ resource "azurerm_network_interface" "video_vm" {
 
 resource "azurerm_linux_virtual_machine" "video" {
   name                            = "vm-video-${var.environment}"
-  resource_group_name             = azurerm_resource_group.main.name
-  location                        = azurerm_resource_group.main.location
+  resource_group_name             = data.azurerm_resource_group.main.name
+  location                        = var.location
   size                            = var.video_vm_size
   admin_username                  = var.video_vm_admin_username
   disable_password_authentication = true
@@ -66,8 +66,8 @@ resource "azurerm_linux_virtual_machine" "video" {
 # Dedicated Premium SSD data disk mounted at /mnt/video-temp for .ts segments & FFmpeg intermediates
 resource "azurerm_managed_disk" "video_temp" {
   name                 = "datadisk-video-temp-${var.environment}"
-  location             = azurerm_resource_group.main.location
-  resource_group_name  = azurerm_resource_group.main.name
+  location             = var.location
+  resource_group_name  = data.azurerm_resource_group.main.name
   storage_account_type = "Premium_LRS"
   create_option        = "Empty"
   disk_size_gb         = var.video_vm_data_disk_size_gb

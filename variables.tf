@@ -6,6 +6,12 @@ variable "subscription_id" {
   type        = string
 }
 
+variable "resource_group_name" {
+  description = "Existing Azure Resource Group name where all production resources will be deployed."
+  type        = string
+  default     = "Dynamite_ball"
+}
+
 variable "project_name" {
   description = "Short lowercase project prefix used in resource names."
   type        = string

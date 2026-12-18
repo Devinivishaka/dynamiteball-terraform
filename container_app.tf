@@ -3,8 +3,8 @@
 # -----------------------------------------------------------------------------
 resource "azurerm_container_registry" "main" {
   name                = local.acr_name
-  resource_group_name = azurerm_resource_group.main.name
-  location            = azurerm_resource_group.main.location
+  resource_group_name = data.azurerm_resource_group.main.name
+  location            = var.location
   sku                 = "Basic"
   admin_enabled       = false # Use Managed Identity / OIDC instead of admin keys
   tags                = local.common_tags
@@ -21,8 +21,8 @@ resource "azurerm_role_assignment" "aca_acr_pull" {
 # -----------------------------------------------------------------------------
 resource "azurerm_container_app_environment" "main" {
   name                       = "cae-${local.name_prefix}"
-  location                   = azurerm_resource_group.main.location
-  resource_group_name        = azurerm_resource_group.main.name
+  location                   = var.location
+  resource_group_name        = data.azurerm_resource_group.main.name
   log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
   infrastructure_subnet_id   = azurerm_subnet.aca.id
 
@@ -58,7 +58,7 @@ locals {
 resource "azurerm_container_app" "dynamicball" {
   name                         = local.dynamicball_app_name
   container_app_environment_id = azurerm_container_app_environment.main.id
-  resource_group_name          = azurerm_resource_group.main.name
+  resource_group_name          = data.azurerm_resource_group.main.name
   revision_mode                = "Single"
   workload_profile_name        = "Consumption"
   tags                         = local.common_tags

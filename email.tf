@@ -3,14 +3,14 @@
 # -----------------------------------------------------------------------------
 resource "azurerm_communication_service" "main" {
   name                = local.acs_name
-  resource_group_name = azurerm_resource_group.main.name
+  resource_group_name = data.azurerm_resource_group.main.name
   data_location       = var.acs_data_location
   tags                = local.common_tags
 }
 
 resource "azurerm_email_communication_service" "main" {
   name                = local.ecs_name
-  resource_group_name = azurerm_resource_group.main.name
+  resource_group_name = data.azurerm_resource_group.main.name
   data_location       = var.acs_data_location
   tags                = local.common_tags
 }

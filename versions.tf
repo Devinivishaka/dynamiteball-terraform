@@ -12,16 +12,10 @@ terraform {
     }
   }
 
-  # ---------------------------------------------------------------------------
-  # Remote State Backend (Recommended for Production)
-  # ---------------------------------------------------------------------------
-  # Run the bootstrap commands in README.md once in the new production Azure
-  # subscription, then uncomment this block and run `terraform init -migrate-state`.
-  #
-  # backend "azurerm" {
-  #   resource_group_name  = "rg-dynamiteball-tfstate-prod"
-  #   storage_account_name = "stdynamiteballtfstate" # replace with your globally unique name
-  #   container_name       = "tfstate"
-  #   key                  = "prod.terraform.tfstate"
-  # }
+  backend "azurerm" {
+    resource_group_name  = "Dynamite_ball"
+    storage_account_name = "stdynballtfstateprod01"
+    container_name       = "tfstate"
+    key                  = "prod.terraform.tfstate"
+  }
 }

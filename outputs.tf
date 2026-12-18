@@ -1,6 +1,6 @@
 output "resource_group_name" {
   description = "Production Resource Group name."
-  value       = azurerm_resource_group.main.name
+  value       = data.azurerm_resource_group.main.name
 }
 
 output "acr_login_server" {

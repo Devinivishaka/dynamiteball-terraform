@@ -3,8 +3,8 @@
 # -----------------------------------------------------------------------------
 resource "azurerm_virtual_network" "main" {
   name                = "vnet-${local.name_prefix}"
-  location            = azurerm_resource_group.main.location
-  resource_group_name = azurerm_resource_group.main.name
+  location            = var.location
+  resource_group_name = data.azurerm_resource_group.main.name
   address_space       = [var.vnet_address_space]
   tags                = local.common_tags
 }
@@ -12,7 +12,7 @@ resource "azurerm_virtual_network" "main" {
 # Subnet 1: Azure Container Apps Environment (delegated, /23 for Workload Profiles)
 resource "azurerm_subnet" "aca" {
   name                 = "snet-aca"
-  resource_group_name  = azurerm_resource_group.main.name
+  resource_group_name  = data.azurerm_resource_group.main.name
   virtual_network_name = azurerm_virtual_network.main.name
   address_prefixes     = [var.aca_subnet_cidr]
 
@@ -29,7 +29,7 @@ resource "azurerm_subnet" "aca" {
 # Subnet 2: Azure Database for MySQL Flexible Server (private VNet integration)
 resource "azurerm_subnet" "mysql" {
   name                 = "snet-mysql"
-  resource_group_name  = azurerm_resource_group.main.name
+  resource_group_name  = data.azurerm_resource_group.main.name
   virtual_network_name = azurerm_virtual_network.main.name
   address_prefixes     = [var.mysql_subnet_cidr]
   service_endpoints    = ["Microsoft.Storage"]
@@ -47,7 +47,7 @@ resource "azurerm_subnet" "mysql" {
 # Subnet 3: Video Streaming Linux VM (FastAPI + FFmpeg)
 resource "azurerm_subnet" "video_vm" {
   name                 = "snet-video-vm"
-  resource_group_name  = azurerm_resource_group.main.name
+  resource_group_name  = data.azurerm_resource_group.main.name
   virtual_network_name = azurerm_virtual_network.main.name
   address_prefixes     = [var.video_vm_subnet_cidr]
 }
@@ -57,14 +57,14 @@ resource "azurerm_subnet" "video_vm" {
 # -----------------------------------------------------------------------------
 resource "azurerm_private_dns_zone" "mysql" {
   name                = "privatelink.mysql.database.azure.com"
-  resource_group_name = azurerm_resource_group.main.name
+  resource_group_name = data.azurerm_resource_group.main.name
   tags                = local.common_tags
 }
 
 resource "azurerm_private_dns_zone_virtual_network_link" "mysql" {
   name                  = "vnet-link-mysql-${var.environment}"
   private_dns_zone_name = azurerm_private_dns_zone.mysql.name
-  resource_group_name   = azurerm_resource_group.main.name
+  resource_group_name   = data.azurerm_resource_group.main.name
   virtual_network_id    = azurerm_virtual_network.main.id
   tags                  = local.common_tags
 }
@@ -74,8 +74,8 @@ resource "azurerm_private_dns_zone_virtual_network_link" "mysql" {
 # -----------------------------------------------------------------------------
 resource "azurerm_network_security_group" "video_vm" {
   name                = "nsg-video-vm-${var.environment}"
-  location            = azurerm_resource_group.main.location
-  resource_group_name = azurerm_resource_group.main.name
+  location            = var.location
+  resource_group_name = data.azurerm_resource_group.main.name
   tags                = local.common_tags
 
   security_rule {
