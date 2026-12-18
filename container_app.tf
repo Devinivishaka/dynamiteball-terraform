@@ -53,11 +53,6 @@ locals {
     ? var.backend_base_url_override
     : "https://${local.dynamicball_app_name}.${azurerm_container_app_environment.main.default_domain}"
   )
-  streaming_server_url = (
-    var.streaming_server_url_override != ""
-    ? var.streaming_server_url_override
-    : "http://${azurerm_network_interface.video_vm.private_ip_address}:8000"
-  )
 }
 
 resource "azurerm_container_app" "dynamicball" {
@@ -100,12 +95,6 @@ resource "azurerm_container_app" "dynamicball" {
   secret {
     name                = "acs-connection-string"
     key_vault_secret_id = azurerm_key_vault_secret.acs_connection_string.versionless_id
-    identity            = azurerm_user_assigned_identity.dynamicball.id
-  }
-
-  secret {
-    name                = "streaming-api-key"
-    key_vault_secret_id = azurerm_key_vault_secret.streaming_api_key.versionless_id
     identity            = azurerm_user_assigned_identity.dynamicball.id
   }
 
@@ -204,7 +193,7 @@ resource "azurerm_container_app" "dynamicball" {
         value = "120"
       }
 
-      # App & Streaming URLs
+      # App URLs
       env {
         name  = "FRONTEND_URL"
         value = var.frontend_url
@@ -212,14 +201,6 @@ resource "azurerm_container_app" "dynamicball" {
       env {
         name  = "BACKEND_BASE_URL"
         value = local.dynamicball_base_url
-      }
-      env {
-        name  = "STREAMING_SERVER_URL"
-        value = local.streaming_server_url
-      }
-      env {
-        name        = "STREAMING_SERVER_API_KEY"
-        secret_name = "streaming-api-key"
       }
 
       # TCP probes work out of the box with current SecurityConfig.java.

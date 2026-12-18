@@ -6,11 +6,6 @@ resource "random_password" "jwt_secret" {
   special = false
 }
 
-resource "random_password" "streaming_api_key" {
-  length  = 48
-  special = false
-}
-
 # -----------------------------------------------------------------------------
 # Azure Key Vault (RBAC-enabled)
 # -----------------------------------------------------------------------------
@@ -78,14 +73,6 @@ resource "azurerm_key_vault_secret" "storage_connection_string" {
 resource "azurerm_key_vault_secret" "acs_connection_string" {
   name         = "acs-connection-string"
   value        = azurerm_communication_service.main.primary_connection_string
-  key_vault_id = azurerm_key_vault.main.id
-
-  depends_on = [azurerm_role_assignment.deployer_kv_secrets_officer]
-}
-
-resource "azurerm_key_vault_secret" "streaming_api_key" {
-  name         = "streaming-api-key"
-  value        = random_password.streaming_api_key.result
   key_vault_id = azurerm_key_vault.main.id
 
   depends_on = [azurerm_role_assignment.deployer_kv_secrets_officer]

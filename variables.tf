@@ -155,12 +155,6 @@ variable "backend_base_url_override" {
   default     = ""
 }
 
-variable "streaming_server_url_override" {
-  description = "Optional external MediaMTX/streaming server URL. Leave empty to point to the Video VM private IP on port 8000."
-  type        = string
-  default     = ""
-}
-
 variable "spring_jpa_ddl_auto" {
   description = "Hibernate ddl-auto setting. Use 'update' on first deploy to create tables, then change to 'validate'."
   type        = string

@@ -113,18 +113,6 @@ resource "azurerm_network_security_group" "video_vm" {
     source_address_prefixes    = var.video_http_allowed_cidrs
     destination_address_prefix = "*"
   }
-
-  security_rule {
-    name                       = "AllowFastAPIFromContainerAppsSubnet"
-    priority                   = 130
-    direction                  = "Inbound"
-    access                     = "Allow"
-    protocol                   = "Tcp"
-    source_port_range          = "*"
-    destination_port_range     = "8000"
-    source_address_prefix      = var.aca_subnet_cidr
-    destination_address_prefix = "*"
-  }
 }
 
 resource "azurerm_subnet_network_security_group_association" "video_vm" {
