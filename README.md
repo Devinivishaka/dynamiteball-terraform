@@ -133,7 +133,30 @@ az containerapp update \
 ```
 (`container_app.tf` includes `ignore_changes = [template[0].container[0].image]` so Terraform will not revert CI/CD image releases.)
 
-### C. Hardening After First Launch
+### C. Connecting to Private MySQL (SSH Tunnel / Workbench / CLI)
+Because MySQL Flexible Server is private inside the VNet, use `vm-video-prod` as your SSH jump host:
+
+- **MySQL Workbench / DBeaver ("Standard TCP/IP over SSH"):**
+  - **SSH Hostname:** `<video_vm_public_ip>` (port `22`)
+  - **SSH Username:** `azureuser` + your private SSH key
+  - **MySQL Hostname:** `<mysql_fqdn>` (from `terraform output -raw mysql_fqdn`), port `3306`
+  - **Username:** `dynamite_admin`
+  - **Password:** `az keyvault secret show --vault-name "$KV_NAME" --name mysql-admin-password --query value -o tsv`
+  - **SSL:** Require / Enabled
+
+- **Local SSH port-forward (for local CLI / `mysqldump`):**
+  ```bash
+  ssh -i ~/.ssh/dynamiteball_video_prod -L 3307:<mysql_fqdn>:3306 azureuser@<video_vm_public_ip> -N
+  # Connect locally to 127.0.0.1:3307 with SSL enabled
+  ```
+
+- **Direct `mysql` / `mysqldump` on the VM (`mysql-client` is pre-installed):**
+  ```bash
+  ssh azureuser@<video_vm_public_ip>
+  mysql -h <mysql_fqdn> -u dynamite_admin -p --ssl-mode=REQUIRED dynamiteballdb
+  ```
+
+### D. Hardening After First Launch
 1. Once Spring Boot creates the initial MySQL schema, set `spring_jpa_ddl_auto = "validate"` in `terraform.tfvars` and re-apply.
 2. Add `.requestMatchers("/actuator/health").permitAll()` in `SecurityConfig.java`, then switch the Container App probes in `container_app.tf` from `TCP` to `HTTP` on `/actuator/health`.
 3. When ready to send emails from your own domain instead of `*.azurecomm.net`, add a `CustomerManaged` `azurerm_email_communication_service_domain` in `email.tf` and verify its TXT/SPF/DKIM records.
