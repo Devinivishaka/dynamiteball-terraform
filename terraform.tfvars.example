@@ -1,10 +1,11 @@
 # Copy this file to `terraform.tfvars` (which is gitignored) and fill in your values.
 # NEVER commit `terraform.tfvars` to Git.
 
-subscription_id     = "00000000-0000-0000-0000-000000000000"
-resource_group_name = "Dynamite_ball"
-location            = "westus"
-environment         = "prod"
+subscription_id          = "00000000-0000-0000-0000-000000000000"
+resource_group_name      = "Dynamite_ball"
+location                 = "westus2"
+shared_services_location = "westus2"
+environment              = "prod"
 
 # Frontend production URL
 frontend_url = "https://app.yourdomain.com"

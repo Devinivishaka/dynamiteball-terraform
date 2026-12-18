@@ -4,7 +4,7 @@
 resource "azurerm_container_registry" "main" {
   name                = local.acr_name
   resource_group_name = data.azurerm_resource_group.main.name
-  location            = var.location
+  location            = var.shared_services_location
   sku                 = "Basic"
   admin_enabled       = false # Use Managed Identity / OIDC instead of admin keys
   tags                = local.common_tags

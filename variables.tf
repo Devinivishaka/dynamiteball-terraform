@@ -25,7 +25,13 @@ variable "environment" {
 }
 
 variable "location" {
-  description = "Azure region for all regional resources."
+  description = "Primary Azure region for compute, networking, database, and storage."
+  type        = string
+  default     = "westus2"
+}
+
+variable "shared_services_location" {
+  description = "Azure region for shared bootstrap services (ACR and Key Vault)."
   type        = string
   default     = "westus"
 }

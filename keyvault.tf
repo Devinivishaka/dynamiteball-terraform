@@ -11,7 +11,7 @@ resource "random_password" "jwt_secret" {
 # -----------------------------------------------------------------------------
 resource "azurerm_key_vault" "main" {
   name                       = local.key_vault_name
-  location                   = var.location
+  location                   = var.shared_services_location
   resource_group_name        = data.azurerm_resource_group.main.name
   tenant_id                  = data.azurerm_client_config.current.tenant_id
   sku_name                   = "standard"
