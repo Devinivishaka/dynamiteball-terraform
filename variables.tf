@@ -145,8 +145,9 @@ variable "dynamicball_memory" {
 }
 
 variable "frontend_url" {
-  description = "Production frontend URL used by dynamicball (e.g., https://app.yourdomain.com)."
+  description = "Optional frontend URL (not required for a Flutter mobile app)."
   type        = string
+  default     = ""
 }
 
 variable "backend_base_url_override" {
