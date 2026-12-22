@@ -11,7 +11,7 @@ Complete end-to-end runbook covering initial setup, Terraform provisioning, Dock
 | **Resource Group** | Pre-existing RG (`Dynamite_ball`) | Owner + Contributor scoped | `centralus` (metadata) |
 | **`dynamicball` Backend** | Azure Container App (`ca-dynamicball-prod`) | `1.0 vCPU / 2 GiB RAM`, `min=1 / max=1`, Consumption, VNet-injected | `westus2` |
 | **`video streaming` Backend** | Ubuntu 24.04 LTS VM (`vm-video-prod`) | `Standard_D2s_v5` (2 vCPU, 8 GB RAM), `64 GB` OS SSD, `128 GB` data SSD at `/mnt/video-temp`, Nginx + Uvicorn + FFmpeg | `westus2` |
-| **Database** | Azure Database for MySQL Flexible Server | `GP_Standard_D2ds_v4` (2 vCPU, 8 GB RAM), `64 GB` auto-grow, MySQL `8.0.21`, Private VNet + SSL enforced, 14-day backups | `westus2` |
+| **Database** | Azure Database for MySQL Flexible Server | `B_Standard_B2s` (2 vCPU, 4 GiB RAM), `64 GB` auto-grow, MySQL `8.0.21`, Private VNet + SSL enforced, 14-day backups | `westus2` |
 | **Blob Storage** | Storage Account (`stdynamiteballprodw816m`) | Standard GPv2, `ZRS`, TLS 1.2, 4 private containers (`profile-pictures`, `match-videos`, `match-thumbnails`, `games-recordings`), CORS enabled | `westus2` |
 | **Email Service** | Azure Communication Services + Email | `acs-dynamiteball-prod-w816m` + `ecs-dynamiteball-prod-w816m` (`AzureManagedDomain`) | `United States` |
 | **Container Registry** | Azure Container Registry (`acrdynamiteballprodw816m`) | `Basic` SKU, Managed Identity `AcrPull` (no admin keys) | `westus` |
