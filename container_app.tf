@@ -110,9 +110,9 @@ resource "azurerm_container_app" "dynamicball" {
   }
 
   template {
-    # IMPORTANT: Keep min=1, max=1 while MatchWebSocketHandler holds sessions in memory.
-    # Increase max_replicas only after adding Redis / Azure Web PubSub for broadcasts.
-    min_replicas = 1
+    # Keep max_replicas = 1 while MatchWebSocketHandler holds sessions in memory.
+    # Use min_replicas = 0 during testing (scale-to-zero) and 1 in production.
+    min_replicas = var.dynamicball_min_replicas
     max_replicas = 1
 
     container {

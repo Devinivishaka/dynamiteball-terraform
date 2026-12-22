@@ -156,6 +156,12 @@ variable "dynamicball_memory" {
   default     = "2Gi"
 }
 
+variable "dynamicball_min_replicas" {
+  description = "Minimum replicas for dynamicball Container App (0 for testing scale-to-zero, 1 for production)."
+  type        = number
+  default     = 1
+}
+
 variable "frontend_url" {
   description = "Optional frontend URL (not required for a Flutter mobile app)."
   type        = string
@@ -201,9 +207,15 @@ variable "video_vm_ssh_public_key" {
 }
 
 variable "video_vm_data_disk_size_gb" {
-  description = "Managed Premium SSD data disk size (GB) mounted at /mnt/video-temp for .ts segments and FFmpeg processing."
+  description = "Managed SSD data disk size (GB) mounted at /mnt/video-temp for .ts segments and FFmpeg processing."
   type        = number
   default     = 128
+}
+
+variable "video_vm_data_disk_type" {
+  description = "Managed disk storage type for /mnt/video-temp (Premium_LRS for prod, StandardSSD_LRS for testing)."
+  type        = string
+  default     = "Premium_LRS"
 }
 
 variable "ssh_allowed_cidrs" {

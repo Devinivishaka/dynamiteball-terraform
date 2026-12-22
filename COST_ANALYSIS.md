@@ -4,28 +4,46 @@
 **Subscription:** `Azure subscription 1` (`b758fb40-1b89-4967-9ad7-a7f6a4be27ad` — `mccormackenergy.com`)  
 **Primary Region:** `westus2` (Shared ACR & Key Vault in `westus`)  
 **Pricing Basis:** Actual Azure Cost Management rates measured Dec 18–22, 2026 + Azure West US 2 Pay-As-You-Go rates (USD)  
-**Last Updated:** December 22, 2026 *(reflects MySQL resize to `B_Standard_B2s`)*
+**Last Updated:** December 22, 2026 *(currently configured in **Always-On Testing Mode**)*
 
 ---
 
 ## 1. Executive Summary
 
-| Usage Tier | Traffic & Video Profile | Estimated Monthly Cost (USD) |
+| Mode / Usage Tier | Active SKUs & Usage Profile | Estimated Monthly Cost (USD) |
 | :--- | :--- | :---: |
-| **Low / Launch** | < 200 GB videos stored, < 100 GB watched/mo, light API traffic | **$160 – $175 / mo** |
-| **Normal Production** | ~500 GB videos stored, ~500 GB watched/mo, daily matches | **$225 – $240 / mo** |
-| **Heavy Usage** | ~2 TB videos stored, ~1.5 TB watched/mo, high API activity | **$390 – $405 / mo** |
+| **Current — Always-On Testing** | VM `Standard_B2ls_v2`, MySQL `B_Standard_B1ms`, `StandardSSD_LRS` data disk, Container App `min_replicas = 0` | **$70 – $85 / mo** |
+| **Production — Low / Launch** | VM `Standard_D2s_v5`, MySQL `B_Standard_B2s`, `Premium_LRS` disk, `min_replicas = 1`, < 200 GB stored, < 100 GB watched | **$160 – $175 / mo** |
+| **Production — Normal Traffic** | Production SKUs + ~500 GB videos stored, ~500 GB watched/mo, daily matches | **$225 – $240 / mo** |
+| **Production — Heavy Usage** | Production SKUs + ~2 TB videos stored, ~1.5 TB watched/mo, high API activity | **$390 – $405 / mo** |
 
-- **Fixed infrastructure baseline:** **$141 – $155 / month** (predictable, unaffected by traffic spikes).
-- **Compute is hard-capped:** `ca-dynamicball-prod` is pinned to `min_replicas = 1, max_replicas = 1`, so compute cannot auto-scale unexpectedly.
-- **Primary variable driver at scale:** Video playback outbound bandwidth (egress) and long-term Blob Storage accumulation.
-- **Recent savings applied:** Resizing MySQL from `GP_Standard_D2ds_v4` (2 vCPU / 8 GiB) to `B_Standard_B2s` (2 vCPU / 4 GiB) reduced fixed monthly costs by **~$85–$90 / month**.
+### Current Always-On Testing Breakdown (~$70 – $85 / mo)
+
+| Resource | Current Testing SKU / Setting | Est. Monthly Cost (USD) |
+| :--- | :--- | ---: |
+| `vm-video-prod` | `Standard_B2ls_v2` (2 vCPU, 4 GiB RAM, 24/7) | **$27.00 – $30.00** |
+| `mysql-dynamiteball-prod-westus2-w816m` | `B_Standard_B1ms` (1 vCPU, 2 GiB RAM + 64 GB SSD, 24/7) | **$19.00 – $22.00** |
+| `datadisk-video-temp-prod` | 128 GB `StandardSSD_LRS` | **$9.60** |
+| `osdisk-video-prod` | 64 GB `Premium_LRS` ($0 under current free tier; ~$10.21 std) | **$0.00 – $10.21** |
+| `pip-video-prod` & `capp-svc-lb-ip` | 2 × Standard Static Public IPs | **$7.30** |
+| `acrdynamiteballprodw816m` | Container Registry (`Basic`) | **$5.00** |
+| `ca-dynamicball-prod` | `1 vCPU / 2 GiB`, `min_replicas = 0` (scales to zero when idle) | **$0.50 – $2.00** |
+| DNS, Key Vault, Blob, ACS Email, Logs | Testing volume | **< $1.00** |
+| **Current Testing Total (24/7 online)** | | **$70 – $85 / mo** |
+
+> **Switching Back to Production Before Go-Live:** Update these 4 lines in `terraform.tfvars` and run `terraform apply`:
+> ```hcl
+> mysql_sku_name           = "B_Standard_B2s"   # or "GP_Standard_D2ds_v4"
+> video_vm_size            = "Standard_D2s_v5"
+> video_vm_data_disk_type  = "Premium_LRS"
+> dynamicball_min_replicas = 1
+> ```
 
 ---
 
-## 2. Fixed Monthly Infrastructure Breakdown
+## 2. Production Launch Fixed Infrastructure Breakdown
 
-These resources run 24/7 and remain constant regardless of user activity:
+When restored to full production SKUs (`Standard_D2s_v5`, `B_Standard_B2s`, `Premium_LRS`), these resources run 24/7:
 
 | Resource Name | Azure Service & SKU | Specification | Est. Monthly Cost (USD) | Notes |
 | :--- | :--- | :--- | ---: | :--- |

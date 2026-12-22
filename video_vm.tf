@@ -68,7 +68,7 @@ resource "azurerm_managed_disk" "video_temp" {
   name                 = "datadisk-video-temp-${var.environment}"
   location             = var.location
   resource_group_name  = data.azurerm_resource_group.main.name
-  storage_account_type = "Premium_LRS"
+  storage_account_type = var.video_vm_data_disk_type
   create_option        = "Empty"
   disk_size_gb         = var.video_vm_data_disk_size_gb
   tags                 = local.common_tags
